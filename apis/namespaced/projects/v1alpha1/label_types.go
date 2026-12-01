@@ -69,6 +69,9 @@ type LabelParameters struct {
 	Priority *int64 `json:"priority,omitempty"`
 
 	// Archived marks the label as archived.
+	// Requires GitLab 18.10 or later (18.3 or later with the labels_archive
+	// feature flag). Older instances ignore it and do not report it, so
+	// setting it there causes a permanent diff.
 	// +optional
 	Archived *bool `json:"archived,omitempty"`
 }
