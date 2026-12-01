@@ -95,6 +95,12 @@ func (e *external) updateSettingsFromSecrets(mg resource.Managed, ctx context.Co
 		}
 	}
 
+	if params.O11yProvisionerAPIKeySecretRef != nil {
+		if err := common.UpdateStringFromSecret(mg, ctx, e.kube, params.O11yProvisionerAPIKeySecretRef, &params.O11yProvisionerAPIKey); err != nil {
+			return errors.Wrap(err, "failed to get O11yProvisionerAPIKey from secret reference")
+		}
+	}
+
 	if params.RecaptchaPrivateKeySecretRef != nil {
 		if err := common.UpdateStringFromSecret(mg, ctx, e.kube, params.RecaptchaPrivateKeySecretRef, &params.RecaptchaPrivateKey); err != nil {
 			return errors.Wrap(err, "failed to get RecaptchaPrivateKey from secret reference")

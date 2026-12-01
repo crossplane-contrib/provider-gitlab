@@ -294,6 +294,8 @@ func GenerateUpdateApplicationSettingsOptions(p *v1alpha1.ApplicationSettingsPar
 	o.NotesCreateLimit = p.NotesCreateLimit
 	o.NotifyOnUnknownSignIn = p.NotifyOnUnknownSignIn
 	o.NugetSkipMetadataURLValidation = p.NugetSkipMetadataURLValidation
+	o.O11yProvisionerAPIKey = p.O11yProvisionerAPIKey
+	o.O11yProvisionerURL = p.O11yProvisionerURL
 	o.OutboundLocalRequestsAllowlistRaw = p.OutboundLocalRequestsAllowlistRaw
 	o.OutboundLocalRequestsWhitelist = p.OutboundLocalRequestsWhitelist
 	o.PackageMetadataPURLTypes = p.PackageMetadataPURLTypes
@@ -356,6 +358,7 @@ func GenerateUpdateApplicationSettingsOptions(p *v1alpha1.ApplicationSettingsPar
 	o.ScanExecutionPoliciesActionLimit = p.ScanExecutionPoliciesActionLimit
 	o.ScanExecutionPoliciesScheduleLimit = p.ScanExecutionPoliciesScheduleLimit
 	o.SearchRateLimit = p.SearchRateLimit
+	o.SearchRateLimitAllowlistRaw = p.SearchRateLimitAllowlistRaw
 	o.SearchRateLimitUnauthenticated = p.SearchRateLimitUnauthenticated
 	o.SecretDetectionRevocationTokenTypesURL = p.SecretDetectionRevocationTokenTypesURL
 	o.SecretDetectionTokenRevocationEnabled = p.SecretDetectionTokenRevocationEnabled
@@ -761,6 +764,7 @@ func GenerateApplicationSettingsObservation(g *gitlab.Settings) v1alpha1.Applica
 	o.NotesCreateLimit = g.NotesCreateLimit
 	o.NotifyOnUnknownSignIn = g.NotifyOnUnknownSignIn
 	o.NugetSkipMetadataURLValidation = g.NugetSkipMetadataURLValidation
+	o.O11yProvisionerURL = g.O11yProvisionerURL
 	o.OutboundLocalRequestsAllowlistRaw = g.OutboundLocalRequestsAllowlistRaw
 	o.OutboundLocalRequestsWhitelist = g.OutboundLocalRequestsWhitelist
 	o.PackageMetadataPURLTypes = g.PackageMetadataPURLTypes
@@ -821,6 +825,7 @@ func GenerateApplicationSettingsObservation(g *gitlab.Settings) v1alpha1.Applica
 	o.ScanExecutionPoliciesActionLimit = g.ScanExecutionPoliciesActionLimit
 	o.ScanExecutionPoliciesScheduleLimit = g.ScanExecutionPoliciesScheduleLimit
 	o.SearchRateLimit = g.SearchRateLimit
+	o.SearchRateLimitAllowlistRaw = g.SearchRateLimitAllowlistRaw
 	o.SearchRateLimitUnauthenticated = g.SearchRateLimitUnauthenticated
 	o.SecretDetectionRevocationTokenTypesURL = g.SecretDetectionRevocationTokenTypesURL
 	o.SecretDetectionTokenRevocationEnabled = g.SecretDetectionTokenRevocationEnabled
@@ -1727,6 +1732,9 @@ func IsApplicationSettingsUpToDate(p *v1alpha1.ApplicationSettingsParameters, g 
 	if !clients.IsComparableEqualToComparablePtr(p.NugetSkipMetadataURLValidation, g.NugetSkipMetadataURLValidation) {
 		return false
 	}
+	if !clients.IsComparableEqualToComparablePtr(p.O11yProvisionerURL, g.O11yProvisionerURL) {
+		return false
+	}
 	if !clients.IsComparableEqualToComparablePtr(p.OutboundLocalRequestsAllowlistRaw, g.OutboundLocalRequestsAllowlistRaw) {
 		return false
 	}
@@ -1911,6 +1919,9 @@ func IsApplicationSettingsUpToDate(p *v1alpha1.ApplicationSettingsParameters, g 
 		return false
 	}
 	if !clients.IsComparableEqualToComparablePtr(p.SearchRateLimit, g.SearchRateLimit) {
+		return false
+	}
+	if !clients.IsComparableEqualToComparablePtr(p.SearchRateLimitAllowlistRaw, g.SearchRateLimitAllowlistRaw) {
 		return false
 	}
 	if !clients.IsComparableEqualToComparablePtr(p.SearchRateLimitUnauthenticated, g.SearchRateLimitUnauthenticated) {
