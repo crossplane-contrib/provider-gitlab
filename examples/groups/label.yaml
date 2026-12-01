@@ -1,0 +1,16 @@
+---
+apiVersion: groups.gitlab.m.crossplane.io/v1alpha1
+kind: Label
+metadata:
+  name: workflow-in-review
+  namespace: default
+spec:
+  forProvider:
+    groupId: 7
+    name: "workflow::in review"
+    color: "#428BCA"
+    description: Waiting for review
+    priority: 10
+  providerConfigRef:
+    name: gitlab-provider
+    kind: ProviderConfig

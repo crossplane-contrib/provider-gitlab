@@ -29,6 +29,7 @@ import (
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/groups/hooks"
 	integrationharbor "github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/groups/integrationharbor"
 	integrationmattermost "github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/groups/integrationmattermost"
+	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/groups/labels"
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/groups/ldapgrouplinks"
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/groups/members"
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/groups/runners"
@@ -57,6 +58,7 @@ func Setup(mgr ctrl.Manager, o common.ControllerOptions) error {
 		integrationharbor.SetupIntegrationHarbor,
 		integrationmattermost.SetupIntegrationMattermost,
 		groupshares.SetupGroupShare,
+		labels.SetupLabel,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -84,6 +86,7 @@ func SetupGated(mgr ctrl.Manager, o common.ControllerOptions) error {
 		integrationharbor.SetupIntegrationHarborGated,
 		integrationmattermost.SetupIntegrationMattermostGated,
 		groupshares.SetupGroupShareGated,
+		labels.SetupLabelGated,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
