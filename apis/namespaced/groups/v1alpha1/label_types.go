@@ -46,12 +46,16 @@ type LabelParameters struct {
 	ID *int64 `json:"id,omitempty"`
 
 	// Name of the label. Scoped labels use the "scope::value" form.
+	// Quote the value in YAML if it contains ": " or starts with a special character.
 	// Changing it renames the label.
 	// +required
+	// +kubebuilder:validation:MinLength=1
 	Name string `json:"name"`
 
 	// Color of the label as "#RRGGBB" hex or a CSS color name.
+	// Quote hex values in YAML, an unquoted "#" starts a comment.
 	// +required
+	// +kubebuilder:validation:MinLength=1
 	Color string `json:"color"`
 
 	// Description of the label.

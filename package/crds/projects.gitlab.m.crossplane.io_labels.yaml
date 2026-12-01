@@ -64,8 +64,10 @@ spec:
                     description: Archived marks the label as archived.
                     type: boolean
                   color:
-                    description: Color of the label as "#RRGGBB" hex or a CSS color
-                      name.
+                    description: |-
+                      Color of the label as "#RRGGBB" hex or a CSS color name.
+                      Quote hex values in YAML, an unquoted "#" starts a comment.
+                    minLength: 1
                     type: string
                   description:
                     description: Description of the label.
@@ -83,7 +85,9 @@ spec:
                   name:
                     description: |-
                       Name of the label. Scoped labels use the "scope::value" form.
+                      Quote the value in YAML if it contains ": " or starts with a special character.
                       Changing it renames the label.
+                    minLength: 1
                     type: string
                   priority:
                     description: |-
