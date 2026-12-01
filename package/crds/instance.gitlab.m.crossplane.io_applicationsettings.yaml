@@ -892,6 +892,24 @@ spec:
                     type: boolean
                   nugetSkipMetadataUrlValidation:
                     type: boolean
+                  o11yProvisionerApiKey:
+                    type: string
+                  o11yProvisionerApiKeySecretRef:
+                    description: |-
+                      A LocalSecretKeySelector is a reference to a secret key
+                      in the same namespace with the referencing object.
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  o11yProvisionerUrl:
+                    type: string
                   outboundLocalRequestsAllowlistRaw:
                     type: string
                   outboundLocalRequestsWhitelist:
@@ -1085,6 +1103,8 @@ spec:
                   searchRateLimit:
                     format: int64
                     type: integer
+                  searchRateLimitAllowlistRaw:
+                    type: string
                   searchRateLimitUnauthenticated:
                     format: int64
                     type: integer
@@ -2239,6 +2259,8 @@ spec:
                     type: boolean
                   nugetSkipMetadataUrlValidation:
                     type: boolean
+                  o11yProvisionerUrl:
+                    type: string
                   outboundLocalRequestsAllowlistRaw:
                     type: string
                   outboundLocalRequestsWhitelist:
@@ -2400,6 +2422,8 @@ spec:
                   searchRateLimit:
                     format: int64
                     type: integer
+                  searchRateLimitAllowlistRaw:
+                    type: string
                   searchRateLimitUnauthenticated:
                     format: int64
                     type: integer

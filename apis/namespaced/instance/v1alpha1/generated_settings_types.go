@@ -551,6 +551,12 @@ type ApplicationSettingsParameters struct {
 	// +optional
 	NugetSkipMetadataURLValidation *bool `json:"nugetSkipMetadataUrlValidation,omitempty"`
 	// +optional
+	O11yProvisionerAPIKey *string `json:"o11yProvisionerApiKey,omitempty"`
+	// +optional
+	O11yProvisionerAPIKeySecretRef *v2.LocalSecretKeySelector `json:"o11yProvisionerApiKeySecretRef,omitempty"`
+	// +optional
+	O11yProvisionerURL *string `json:"o11yProvisionerUrl,omitempty"`
+	// +optional
 	OutboundLocalRequestsAllowlistRaw *string `json:"outboundLocalRequestsAllowlistRaw,omitempty"`
 	// +optional
 	OutboundLocalRequestsWhitelist *[]string `json:"outboundLocalRequestsWhitelist,omitempty"`
@@ -678,6 +684,8 @@ type ApplicationSettingsParameters struct {
 	ScanExecutionPoliciesScheduleLimit *int64 `json:"scanExecutionPoliciesScheduleLimit,omitempty"`
 	// +optional
 	SearchRateLimit *int64 `json:"searchRateLimit,omitempty"`
+	// +optional
+	SearchRateLimitAllowlistRaw *string `json:"searchRateLimitAllowlistRaw,omitempty"`
 	// +optional
 	SearchRateLimitUnauthenticated *int64 `json:"searchRateLimitUnauthenticated,omitempty"`
 	// +optional
@@ -1480,6 +1488,8 @@ type ApplicationSettingsObservation struct {
 	// +optional
 	NugetSkipMetadataURLValidation bool `json:"nugetSkipMetadataUrlValidation"`
 	// +optional
+	O11yProvisionerURL string `json:"o11yProvisionerUrl"`
+	// +optional
 	OutboundLocalRequestsAllowlistRaw string `json:"outboundLocalRequestsAllowlistRaw"`
 	// +optional
 	OutboundLocalRequestsWhitelist []string `json:"outboundLocalRequestsWhitelist"`
@@ -1599,6 +1609,8 @@ type ApplicationSettingsObservation struct {
 	ScanExecutionPoliciesScheduleLimit int64 `json:"scanExecutionPoliciesScheduleLimit"`
 	// +optional
 	SearchRateLimit int64 `json:"searchRateLimit"`
+	// +optional
+	SearchRateLimitAllowlistRaw string `json:"searchRateLimitAllowlistRaw"`
 	// +optional
 	SearchRateLimitUnauthenticated int64 `json:"searchRateLimitUnauthenticated"`
 	// +optional

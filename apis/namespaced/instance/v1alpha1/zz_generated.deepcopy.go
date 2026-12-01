@@ -1921,6 +1921,21 @@ func (in *ApplicationSettingsParameters) DeepCopyInto(out *ApplicationSettingsPa
 		*out = new(bool)
 		**out = **in
 	}
+	if in.O11yProvisionerAPIKey != nil {
+		in, out := &in.O11yProvisionerAPIKey, &out.O11yProvisionerAPIKey
+		*out = new(string)
+		**out = **in
+	}
+	if in.O11yProvisionerAPIKeySecretRef != nil {
+		in, out := &in.O11yProvisionerAPIKeySecretRef, &out.O11yProvisionerAPIKeySecretRef
+		*out = new(v2.LocalSecretKeySelector)
+		**out = **in
+	}
+	if in.O11yProvisionerURL != nil {
+		in, out := &in.O11yProvisionerURL, &out.O11yProvisionerURL
+		*out = new(string)
+		**out = **in
+	}
 	if in.OutboundLocalRequestsAllowlistRaw != nil {
 		in, out := &in.OutboundLocalRequestsAllowlistRaw, &out.OutboundLocalRequestsAllowlistRaw
 		*out = new(string)
@@ -2261,6 +2276,11 @@ func (in *ApplicationSettingsParameters) DeepCopyInto(out *ApplicationSettingsPa
 	if in.SearchRateLimit != nil {
 		in, out := &in.SearchRateLimit, &out.SearchRateLimit
 		*out = new(int64)
+		**out = **in
+	}
+	if in.SearchRateLimitAllowlistRaw != nil {
+		in, out := &in.SearchRateLimitAllowlistRaw, &out.SearchRateLimitAllowlistRaw
+		*out = new(string)
 		**out = **in
 	}
 	if in.SearchRateLimitUnauthenticated != nil {
