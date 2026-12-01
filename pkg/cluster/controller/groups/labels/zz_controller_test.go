@@ -114,7 +114,6 @@ func gitlabLabel() *gitlab.GroupLabel {
 		Color:       "#428bca",
 		TextColor:   "#FFFFFF",
 		Description: "Waiting for review",
-		Priority:    gitlab.NewNullableWithValue(int64(10)),
 	}
 }
 
@@ -192,32 +191,6 @@ func TestObserve(t *testing.T) {
 				cr: label(withGroupID(), withExternalName("7"),
 					withParams(func(p *v1alpha1.LabelParameters) {
 						p.Description = new("Waiting for review")
-						p.Priority = new(int64(10))
-						p.Archived = new(false)
-					}),
-					withConditions(v2.Available()),
-					withObservation(v1alpha1.LabelObservation{
-						ID: 7, Name: "workflow::in review", Color: "#428bca", TextColor: "#FFFFFF",
-						Description: "Waiting for review", Priority: new(int64(10)),
-					}),
-				),
-				result: managed.ExternalObservation{ResourceExists: true, ResourceUpToDate: true, ResourceLateInitialized: true},
-			},
-		},
-		"NullPriorityStaysUnset": {
-			client: &mockLabelClient{GetFn: func(_, _ any) (*gitlab.GroupLabel, *gitlab.Response, error) {
-				l := gitlabLabel()
-				l.Priority = gitlab.NewNullNullable[int64]()
-				return l, okResponse(), nil
-			}},
-			cr: label(withGroupID(), withExternalName("7"), withParams(func(p *v1alpha1.LabelParameters) {
-				p.Description = new("Waiting for review")
-				p.Archived = new(false)
-			})),
-			want: want{
-				cr: label(withGroupID(), withExternalName("7"),
-					withParams(func(p *v1alpha1.LabelParameters) {
-						p.Description = new("Waiting for review")
 						p.Archived = new(false)
 					}),
 					withConditions(v2.Available()),
@@ -226,7 +199,7 @@ func TestObserve(t *testing.T) {
 						Description: "Waiting for review",
 					}),
 				),
-				result: managed.ExternalObservation{ResourceExists: true, ResourceUpToDate: true},
+				result: managed.ExternalObservation{ResourceExists: true, ResourceUpToDate: true, ResourceLateInitialized: true},
 			},
 		},
 		"Renamed": {
@@ -236,7 +209,6 @@ func TestObserve(t *testing.T) {
 			cr: label(withGroupID(), withExternalName("7"), withParams(func(p *v1alpha1.LabelParameters) {
 				p.Name = "workflow::done"
 				p.Description = new("Waiting for review")
-				p.Priority = new(int64(10))
 				p.Archived = new(false)
 			})),
 			want: want{
@@ -244,13 +216,12 @@ func TestObserve(t *testing.T) {
 					withParams(func(p *v1alpha1.LabelParameters) {
 						p.Name = "workflow::done"
 						p.Description = new("Waiting for review")
-						p.Priority = new(int64(10))
 						p.Archived = new(false)
 					}),
 					withConditions(v2.Available()),
 					withObservation(v1alpha1.LabelObservation{
 						ID: 7, Name: "workflow::in review", Color: "#428bca", TextColor: "#FFFFFF",
-						Description: "Waiting for review", Priority: new(int64(10)),
+						Description: "Waiting for review",
 					}),
 				),
 				result: managed.ExternalObservation{ResourceExists: true, ResourceUpToDate: false},

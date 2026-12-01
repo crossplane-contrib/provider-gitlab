@@ -301,11 +301,6 @@ spec:
                   archived:
                     description: Archived reports whether the label is archived.
                     type: boolean
-                  closedIssuesCount:
-                    description: ClosedIssuesCount is the number of closed issues
-                      with the label.
-                    format: int64
-                    type: integer
                   color:
                     description: Color of the label.
                     type: string
@@ -323,16 +318,6 @@ spec:
                   name:
                     description: Name of the label.
                     type: string
-                  openIssuesCount:
-                    description: OpenIssuesCount is the number of open issues with
-                      the label.
-                    format: int64
-                    type: integer
-                  openMergeRequestsCount:
-                    description: OpenMergeRequestsCount is the number of open merge
-                      requests with the label.
-                    format: int64
-                    type: integer
                   priority:
                     description: Priority of the label. Unset if the label has no
                       priority.

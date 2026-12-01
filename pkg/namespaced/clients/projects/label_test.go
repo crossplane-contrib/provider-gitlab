@@ -84,12 +84,10 @@ func TestGenerateLabelObservation(t *testing.T) {
 			label: &gitlab.Label{
 				ID: 5, Name: "bug", Color: "#FF0000", TextColor: "#FFFFFF", Description: "d",
 				Priority: gitlab.NewNullableWithValue(int64(3)), Archived: true, Subscribed: true,
-				OpenIssuesCount: 1, ClosedIssuesCount: 2, OpenMergeRequestsCount: 3,
 			},
 			want: v1alpha1.LabelObservation{
 				ID: 5, Name: "bug", Color: "#FF0000", TextColor: "#FFFFFF", Description: "d",
 				Priority: new(int64(3)), Archived: true, Subscribed: true,
-				OpenIssuesCount: 1, ClosedIssuesCount: 2, OpenMergeRequestsCount: 3,
 			},
 		},
 		"NullPriority": {

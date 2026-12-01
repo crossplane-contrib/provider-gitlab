@@ -37,21 +37,15 @@ func TestGenerateGroupLabelOptions(t *testing.T) {
 				Name:        "workflow::in review",
 				Color:       "#428BCA",
 				Description: new("Waiting for review"),
-				Priority:    new(int64(10)),
 				Archived:    new(false),
 			},
-			wantCreate: `{"name":"workflow::in review","color":"#428BCA","description":"Waiting for review","priority":10,"archived":false}`,
-			wantUpdate: `{"new_name":"workflow::in review","color":"#428BCA","description":"Waiting for review","priority":10,"archived":false}`,
+			wantCreate: `{"name":"workflow::in review","color":"#428BCA","description":"Waiting for review","archived":false}`,
+			wantUpdate: `{"new_name":"workflow::in review","color":"#428BCA","description":"Waiting for review","archived":false}`,
 		},
 		"OnlyRequiredFields": {
 			params:     v1alpha1.LabelParameters{Name: "bug", Color: "red"},
 			wantCreate: `{"name":"bug","color":"red"}`,
 			wantUpdate: `{"new_name":"bug","color":"red"}`,
-		},
-		"PriorityZero": {
-			params:     v1alpha1.LabelParameters{Name: "bug", Color: "red", Priority: new(int64(0))},
-			wantCreate: `{"name":"bug","color":"red","priority":0}`,
-			wantUpdate: `{"new_name":"bug","color":"red","priority":0}`,
 		},
 	}
 
@@ -80,23 +74,17 @@ func TestGenerateLabelObservation(t *testing.T) {
 		label *gitlab.GroupLabel
 		want  v1alpha1.LabelObservation
 	}{
-		"WithPriority": {
+		"AllFields": {
 			label: &gitlab.GroupLabel{
 				ID: 5, Name: "bug", Color: "#FF0000", TextColor: "#FFFFFF", Description: "d",
-				Priority: gitlab.NewNullableWithValue(int64(3)), Archived: true, Subscribed: true,
-				OpenIssuesCount: 1, ClosedIssuesCount: 2, OpenMergeRequestsCount: 3,
+				Archived: true, Subscribed: true,
 			},
 			want: v1alpha1.LabelObservation{
 				ID: 5, Name: "bug", Color: "#FF0000", TextColor: "#FFFFFF", Description: "d",
-				Priority: new(int64(3)), Archived: true, Subscribed: true,
-				OpenIssuesCount: 1, ClosedIssuesCount: 2, OpenMergeRequestsCount: 3,
+				Archived: true, Subscribed: true,
 			},
 		},
-		"NullPriority": {
-			label: &gitlab.GroupLabel{ID: 5, Name: "bug", Priority: gitlab.NewNullNullable[int64]()},
-			want:  v1alpha1.LabelObservation{ID: 5, Name: "bug"},
-		},
-		"UnspecifiedPriority": {
+		"OnlyID": {
 			label: &gitlab.GroupLabel{ID: 5, Name: "bug"},
 			want:  v1alpha1.LabelObservation{ID: 5, Name: "bug"},
 		},
@@ -117,7 +105,6 @@ func TestIsLabelUpToDate(t *testing.T) {
 			Name:        "workflow::in review",
 			Color:       "#428BCA",
 			Description: "Waiting for review",
-			Priority:    gitlab.NewNullableWithValue(int64(10)),
 			Archived:    false,
 		}
 		for _, f := range m {
@@ -130,7 +117,6 @@ func TestIsLabelUpToDate(t *testing.T) {
 			Name:        "workflow::in review",
 			Color:       "#428BCA",
 			Description: new("Waiting for review"),
-			Priority:    new(int64(10)),
 			Archived:    new(false),
 		}
 		for _, f := range m {
@@ -153,20 +139,8 @@ func TestIsLabelUpToDate(t *testing.T) {
 		"ColorDiffers":      {spec: spec(func(p *v1alpha1.LabelParameters) { p.Color = "#FF0000" }), observed: observed(), want: false},
 		"DescriptionUnset":  {spec: spec(func(p *v1alpha1.LabelParameters) { p.Description = nil }), observed: observed(), want: true},
 		"DescriptionDiffer": {spec: spec(func(p *v1alpha1.LabelParameters) { p.Description = new("other") }), observed: observed(), want: false},
-		"PriorityUnset":     {spec: spec(func(p *v1alpha1.LabelParameters) { p.Priority = nil }), observed: observed(), want: true},
-		"PriorityUnsetObservedNull": {
-			spec:     spec(func(p *v1alpha1.LabelParameters) { p.Priority = nil }),
-			observed: observed(func(l *gitlab.GroupLabel) { l.Priority = gitlab.NewNullNullable[int64]() }),
-			want:     true,
-		},
-		"PrioritySetObservedNull": {
-			spec:     spec(),
-			observed: observed(func(l *gitlab.GroupLabel) { l.Priority = gitlab.NewNullNullable[int64]() }),
-			want:     false,
-		},
-		"PriorityDiffers": {spec: spec(func(p *v1alpha1.LabelParameters) { p.Priority = new(int64(1)) }), observed: observed(), want: false},
-		"ArchivedUnset":   {spec: spec(func(p *v1alpha1.LabelParameters) { p.Archived = nil }), observed: observed(func(l *gitlab.GroupLabel) { l.Archived = true }), want: true},
-		"ArchivedDiffers": {spec: spec(), observed: observed(func(l *gitlab.GroupLabel) { l.Archived = true }), want: false},
+		"ArchivedUnset":     {spec: spec(func(p *v1alpha1.LabelParameters) { p.Archived = nil }), observed: observed(func(l *gitlab.GroupLabel) { l.Archived = true }), want: true},
+		"ArchivedDiffers":   {spec: spec(), observed: observed(func(l *gitlab.GroupLabel) { l.Archived = true }), want: false},
 	}
 
 	for name, tc := range cases {

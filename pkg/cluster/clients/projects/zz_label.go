@@ -85,18 +85,15 @@ func observedLabelPriority(l *gitlab.Label) *int64 {
 // GenerateLabelObservation generates v1alpha1 observation from Gitlab Label
 func GenerateLabelObservation(l *gitlab.Label) v1alpha1.LabelObservation {
 	return v1alpha1.LabelObservation{
-		ID:                     l.ID,
-		Name:                   l.Name,
-		Color:                  l.Color,
-		TextColor:              l.TextColor,
-		Description:            l.Description,
-		Priority:               observedLabelPriority(l),
-		Archived:               l.Archived,
-		IsProjectLabel:         l.IsProjectLabel,
-		Subscribed:             l.Subscribed,
-		OpenIssuesCount:        l.OpenIssuesCount,
-		ClosedIssuesCount:      l.ClosedIssuesCount,
-		OpenMergeRequestsCount: l.OpenMergeRequestsCount,
+		ID:             l.ID,
+		Name:           l.Name,
+		Color:          l.Color,
+		TextColor:      l.TextColor,
+		Description:    l.Description,
+		Priority:       observedLabelPriority(l),
+		Archived:       l.Archived,
+		IsProjectLabel: l.IsProjectLabel,
+		Subscribed:     l.Subscribed,
 	}
 }
 

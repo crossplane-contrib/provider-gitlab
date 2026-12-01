@@ -241,9 +241,4 @@ func lateInitializeLabel(in *v1alpha1.LabelParameters, label *gitlab.GroupLabel)
 	}
 	in.Description = clients.LateInitializeFromValue(in.Description, label.Description)
 	in.Archived = clients.LateInitializeFromValue(in.Archived, label.Archived)
-	if in.Priority == nil {
-		if p, err := label.Priority.Get(); err == nil {
-			in.Priority = &p
-		}
-	}
 }

@@ -40,22 +40,12 @@ func NewLabelClient(cfg common.Config) LabelClient {
 	return git.GroupLabels
 }
 
-// labelPriority returns the priority to send. An unset priority is left out
-// of the request so GitLab keeps its current value.
-func labelPriority(p *int64) gitlab.Nullable[int64] {
-	if p == nil {
-		return nil
-	}
-	return gitlab.NewNullableWithValue(*p)
-}
-
 // GenerateCreateGroupLabelOptions generates group label creation options from v1alpha1 parameters
 func GenerateCreateGroupLabelOptions(p *v1alpha1.LabelParameters) *gitlab.CreateGroupLabelOptions {
 	return &gitlab.CreateGroupLabelOptions{
 		Name:        &p.Name,
 		Color:       &p.Color,
 		Description: p.Description,
-		Priority:    labelPriority(p.Priority),
 		Archived:    p.Archived,
 	}
 }
@@ -68,35 +58,20 @@ func GenerateUpdateGroupLabelOptions(p *v1alpha1.LabelParameters) *gitlab.Update
 		NewName:     &p.Name,
 		Color:       &p.Color,
 		Description: p.Description,
-		Priority:    labelPriority(p.Priority),
 		Archived:    p.Archived,
 	}
-}
-
-// observedLabelPriority returns the label priority, or nil if GitLab reports none.
-func observedLabelPriority(l *gitlab.GroupLabel) *int64 {
-	v, err := l.Priority.Get()
-	if err != nil {
-		return nil
-	}
-	return &v
 }
 
 // GenerateLabelObservation generates v1alpha1 observation from Gitlab GroupLabel
 func GenerateLabelObservation(l *gitlab.GroupLabel) v1alpha1.LabelObservation {
 	return v1alpha1.LabelObservation{
-		ID:                     l.ID,
-		Name:                   l.Name,
-		Color:                  l.Color,
-		TextColor:              l.TextColor,
-		Description:            l.Description,
-		Priority:               observedLabelPriority(l),
-		Archived:               l.Archived,
-		IsProjectLabel:         l.IsProjectLabel,
-		Subscribed:             l.Subscribed,
-		OpenIssuesCount:        l.OpenIssuesCount,
-		ClosedIssuesCount:      l.ClosedIssuesCount,
-		OpenMergeRequestsCount: l.OpenMergeRequestsCount,
+		ID:          l.ID,
+		Name:        l.Name,
+		Color:       l.Color,
+		TextColor:   l.TextColor,
+		Description: l.Description,
+		Archived:    l.Archived,
+		Subscribed:  l.Subscribed,
 	}
 }
 
@@ -113,6 +88,5 @@ func IsLabelUpToDate(spec *v1alpha1.LabelParameters, observed *gitlab.GroupLabel
 	return spec.Name == observed.Name &&
 		common.IsLabelColorEqual(spec.Color, observed.Color) &&
 		clients.IsComparableEqualToComparablePtr(spec.Description, observed.Description) &&
-		clients.IsComparablePtrEqualToComparablePtr(spec.Priority, observedLabelPriority(observed)) &&
 		clients.IsComparableEqualToComparablePtr(spec.Archived, observed.Archived)
 }

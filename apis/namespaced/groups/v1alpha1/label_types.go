@@ -62,12 +62,6 @@ type LabelParameters struct {
 	// +optional
 	Description *string `json:"description,omitempty"`
 
-	// Priority of the label. Must be greater than or equal to zero.
-	// Left unset, the priority is taken from GitLab and not managed.
-	// +optional
-	// +kubebuilder:validation:Minimum=0
-	Priority *int64 `json:"priority,omitempty"`
-
 	// Archived marks the label as archived.
 	// +optional
 	Archived *bool `json:"archived,omitempty"`
@@ -88,20 +82,10 @@ type LabelObservation struct {
 	TextColor string `json:"textColor,omitempty"`
 	// Description of the label.
 	Description string `json:"description,omitempty"`
-	// Priority of the label. Unset if the label has no priority.
-	Priority *int64 `json:"priority,omitempty"`
 	// Archived reports whether the label is archived.
 	Archived bool `json:"archived,omitempty"`
-	// IsProjectLabel reports whether the label belongs to a project.
-	IsProjectLabel bool `json:"isProjectLabel,omitempty"`
 	// Subscribed reports whether the provider's user is subscribed to the label.
 	Subscribed bool `json:"subscribed,omitempty"`
-	// OpenIssuesCount is the number of open issues with the label.
-	OpenIssuesCount int64 `json:"openIssuesCount,omitempty"`
-	// ClosedIssuesCount is the number of closed issues with the label.
-	ClosedIssuesCount int64 `json:"closedIssuesCount,omitempty"`
-	// OpenMergeRequestsCount is the number of open merge requests with the label.
-	OpenMergeRequestsCount int64 `json:"openMergeRequestsCount,omitempty"`
 }
 
 // A LabelSpec defines the desired state of a Gitlab Group Label.

@@ -98,12 +98,6 @@ type LabelObservation struct {
 	IsProjectLabel bool `json:"isProjectLabel,omitempty"`
 	// Subscribed reports whether the provider's user is subscribed to the label.
 	Subscribed bool `json:"subscribed,omitempty"`
-	// OpenIssuesCount is the number of open issues with the label.
-	OpenIssuesCount int64 `json:"openIssuesCount,omitempty"`
-	// ClosedIssuesCount is the number of closed issues with the label.
-	ClosedIssuesCount int64 `json:"closedIssuesCount,omitempty"`
-	// OpenMergeRequestsCount is the number of open merge requests with the label.
-	OpenMergeRequestsCount int64 `json:"openMergeRequestsCount,omitempty"`
 }
 
 // A LabelSpec defines the desired state of a Gitlab Project Label.
