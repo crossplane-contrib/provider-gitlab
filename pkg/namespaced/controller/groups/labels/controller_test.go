@@ -27,6 +27,7 @@ import (
 	"github.com/crossplane/crossplane-runtime/v2/pkg/test"
 	v2 "github.com/crossplane/crossplane/apis/v2/core/v2"
 	"github.com/google/go-cmp/cmp"
+	"github.com/hashicorp/go-retryablehttp"
 	"github.com/pkg/errors"
 	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 
@@ -49,7 +50,22 @@ type mockLabelClient struct {
 	DeleteFn func(gid any, lid any) (*gitlab.Response, error)
 }
 
-func (m *mockLabelClient) GetGroupLabel(gid any, lid any, _ ...gitlab.RequestOptionFunc) (*gitlab.GroupLabel, *gitlab.Response, error) {
+// GetGroupLabel applies the request options to a real request and fails
+// unless they exclude ancestor group labels, so every Get the controller
+// makes is checked for it.
+func (m *mockLabelClient) GetGroupLabel(gid any, lid any, options ...gitlab.RequestOptionFunc) (*gitlab.GroupLabel, *gitlab.Response, error) {
+	req, err := retryablehttp.NewRequest(http.MethodGet, "https://gitlab.example.com/api/v4/groups/1/labels/7", nil)
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, o := range options {
+		if err := o(req); err != nil {
+			return nil, nil, err
+		}
+	}
+	if got := req.URL.Query().Get("include_ancestor_groups"); got != "false" {
+		return nil, nil, errors.Errorf("GetGroupLabel: include_ancestor_groups = %q, want \"false\"", got)
+	}
 	return m.GetFn(gid, lid)
 }
 

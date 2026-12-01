@@ -20,13 +20,51 @@ package groups
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/url"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"github.com/hashicorp/go-retryablehttp"
 	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 
 	"github.com/crossplane-contrib/provider-gitlab/apis/cluster/groups/v1alpha1"
 )
+
+func TestWithoutAncestorGroups(t *testing.T) {
+	cases := map[string]struct {
+		url  string
+		want url.Values
+	}{
+		"NoQuery": {
+			url:  "https://gitlab.example.com/api/v4/groups/1/labels/7",
+			want: url.Values{"include_ancestor_groups": {"false"}},
+		},
+		"KeepsOtherParams": {
+			url:  "https://gitlab.example.com/api/v4/groups/1/labels/7?with_counts=true",
+			want: url.Values{"include_ancestor_groups": {"false"}, "with_counts": {"true"}},
+		},
+		"OverridesTrue": {
+			url:  "https://gitlab.example.com/api/v4/groups/1/labels/7?include_ancestor_groups=true",
+			want: url.Values{"include_ancestor_groups": {"false"}},
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			req, err := retryablehttp.NewRequest(http.MethodGet, tc.url, nil)
+			if err != nil {
+				t.Fatalf("retryablehttp.NewRequest(): %v", err)
+			}
+			if err := WithoutAncestorGroups()(req); err != nil {
+				t.Fatalf("WithoutAncestorGroups(): %v", err)
+			}
+			if diff := cmp.Diff(tc.want, req.URL.Query()); diff != "" {
+				t.Errorf("WithoutAncestorGroups(): -want query, +got query:\n%s", diff)
+			}
+		})
+	}
+}
 
 func TestGenerateGroupLabelOptions(t *testing.T) {
 	cases := map[string]struct {

@@ -19,6 +19,7 @@ limitations under the License.
 package groups
 
 import (
+	"github.com/hashicorp/go-retryablehttp"
 	gitlab "gitlab.com/gitlab-org/api/client-go/v3"
 
 	"github.com/crossplane-contrib/provider-gitlab/apis/cluster/groups/v1alpha1"
@@ -38,6 +39,19 @@ type LabelClient interface {
 func NewLabelClient(cfg common.Config) LabelClient {
 	git := common.NewClient(cfg)
 	return git.GroupLabels
+}
+
+// WithoutAncestorGroups limits a group label lookup to labels owned by the
+// group itself. GET defaults to include_ancestor_groups=true, but update and
+// delete only find the group's own labels, so an ancestor label must not be
+// observed or adopted as if this group managed it.
+func WithoutAncestorGroups() gitlab.RequestOptionFunc {
+	return func(req *retryablehttp.Request) error {
+		q := req.URL.Query()
+		q.Set("include_ancestor_groups", "false")
+		req.URL.RawQuery = q.Encode()
+		return nil
+	}
 }
 
 // GenerateCreateGroupLabelOptions generates group label creation options from v1alpha1 parameters

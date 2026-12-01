@@ -128,7 +128,7 @@ func (e *external) Observe(ctx context.Context, mg resource.Managed) (managed.Ex
 		return managed.ExternalObservation{}, err
 	}
 
-	label, res, err := e.client.GetGroupLabel(*cr.Spec.ForProvider.GroupID, id, gitlab.WithContext(ctx))
+	label, res, err := e.client.GetGroupLabel(*cr.Spec.ForProvider.GroupID, id, gitlab.WithContext(ctx), groups.WithoutAncestorGroups())
 	if err != nil {
 		if clients.IsResponseNotFound(res) {
 			return managed.ExternalObservation{}, nil
@@ -162,7 +162,7 @@ func (e *external) Create(ctx context.Context, mg resource.Managed) (managed.Ext
 	cr.Status.SetConditions(v2.Creating())
 
 	if cr.Spec.ForProvider.ID != nil {
-		label, _, err := e.client.GetGroupLabel(*cr.Spec.ForProvider.GroupID, *cr.Spec.ForProvider.ID, gitlab.WithContext(ctx))
+		label, _, err := e.client.GetGroupLabel(*cr.Spec.ForProvider.GroupID, *cr.Spec.ForProvider.ID, gitlab.WithContext(ctx), groups.WithoutAncestorGroups())
 		if err != nil {
 			return managed.ExternalCreation{}, errors.Wrap(err, errAdoptFailed)
 		}
