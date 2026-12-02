@@ -39,6 +39,7 @@ import (
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/projects/integrationredmine"
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/projects/integrationtelegram"
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/projects/integrationyoutrack"
+	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/projects/labels"
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/projects/members"
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/projects/pipelineschedules"
 	"github.com/crossplane-contrib/provider-gitlab/pkg/cluster/controller/projects/projects"
@@ -87,6 +88,7 @@ func Setup(mgr ctrl.Manager, o common.ControllerOptions) error {
 		integrationexternalwiki.SetupIntegrationExternalWiki,
 		integrationredmine.SetupIntegrationRedmine,
 		integrationyoutrack.SetupIntegrationYouTrack,
+		labels.SetupLabel,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err
@@ -129,6 +131,7 @@ func SetupGated(mgr ctrl.Manager, o common.ControllerOptions) error {
 		integrationexternalwiki.SetupIntegrationExternalWikiGated,
 		integrationredmine.SetupIntegrationRedmineGated,
 		integrationyoutrack.SetupIntegrationYouTrackGated,
+		labels.SetupLabelGated,
 	} {
 		if err := setup(mgr, o); err != nil {
 			return err

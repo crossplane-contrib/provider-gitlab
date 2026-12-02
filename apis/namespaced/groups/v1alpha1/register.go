@@ -93,6 +93,14 @@ var (
 	BadgeGroupVersionKind = SchemeGroupVersion.WithKind(BadgeKind)
 )
 
+// Label type metadata
+var (
+	LabelKind             = reflect.TypeOf(Label{}).Name()
+	LabelGroupKind        = schema.GroupKind{Group: KubernetesGroup, Kind: LabelKind}.String()
+	LabelKindAPIVersion   = LabelKind + "." + SchemeGroupVersion.String()
+	LabelGroupVersionKind = SchemeGroupVersion.WithKind(LabelKind)
+)
+
 // Variable type metadata
 var (
 	VariableKind             = reflect.TypeOf(Variable{}).Name()
@@ -172,4 +180,5 @@ func init() {
 	SchemeBuilder.Register(&IntegrationHarbor{}, &IntegrationHarborList{})
 	SchemeBuilder.Register(&IntegrationMattermost{}, &IntegrationMattermostList{})
 	SchemeBuilder.Register(&GroupShare{}, &GroupShareList{})
+	SchemeBuilder.Register(&Label{}, &LabelList{})
 }

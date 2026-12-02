@@ -156,6 +156,14 @@ var (
 	BadgeGroupVersionKind = SchemeGroupVersion.WithKind(BadgeKind)
 )
 
+// Label type metadata
+var (
+	LabelKind             = reflect.TypeOf(Label{}).Name()
+	LabelGroupKind        = schema.GroupKind{Group: Group, Kind: LabelKind}.String()
+	LabelKindAPIVersion   = LabelKind + "." + SchemeGroupVersion.String()
+	LabelGroupVersionKind = SchemeGroupVersion.WithKind(LabelKind)
+)
+
 // IntegrationMattermost type metadata
 var (
 	IntegrationMattermostKind             = reflect.TypeOf(IntegrationMattermost{}).Name()
@@ -230,4 +238,5 @@ func init() {
 	SchemeBuilder.Register(&IntegrationExternalWiki{}, &IntegrationExternalWikiList{})
 	SchemeBuilder.Register(&IntegrationRedmine{}, &IntegrationRedmineList{})
 	SchemeBuilder.Register(&IntegrationYouTrack{}, &IntegrationYouTrackList{})
+	SchemeBuilder.Register(&Label{}, &LabelList{})
 }
