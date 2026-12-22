@@ -123,13 +123,13 @@ func (e *external) Observe(ctx context.Context, mg resource.Managed) (managed.Ex
 		return managed.ExternalObservation{ResourceExists: true}, nil
 	}
 
-	if cr.Spec.ForProvider.ValueSecretRef != nil {
-		if err = variables.UpdateVariableFromSecret(e.kube, mg, ctx, cr.Spec.ForProvider.ValueSecretRef, &cr.Spec.ForProvider.CommonVariableParameters); err != nil {
-			return managed.ExternalObservation{}, errors.Wrap(err, errUpdateFailed)
-		}
-	}
-
 	current := cr.Spec.ForProvider.DeepCopy()
+	params, err := e.parameters(ctx, cr)
+	if err != nil {
+		return managed.ExternalObservation{}, errors.Wrap(err, errUpdateFailed)
+	}
+	cr.Spec.ForProvider.Masked = params.Masked
+	cr.Spec.ForProvider.Raw = params.Raw
 	instance.LateInitializeVariable(&cr.Spec.ForProvider, variable)
 
 	cr.Status.SetConditions(v2.Available())
@@ -137,7 +137,7 @@ func (e *external) Observe(ctx context.Context, mg resource.Managed) (managed.Ex
 
 	return managed.ExternalObservation{
 		ResourceExists:          true,
-		ResourceUpToDate:        instance.IsVariableUpToDate(&cr.Spec.ForProvider, variable),
+		ResourceUpToDate:        instance.IsVariableUpToDate(params, variable),
 		ResourceLateInitialized: !cmp.Equal(current, &cr.Spec.ForProvider),
 	}, nil
 }
@@ -149,15 +149,14 @@ func (e *external) Create(ctx context.Context, mg resource.Managed) (managed.Ext
 		return managed.ExternalCreation{}, errors.New(errNotVariable)
 	}
 
-	if cr.Spec.ForProvider.ValueSecretRef != nil {
-		if err := variables.UpdateVariableFromSecret(e.kube, mg, ctx, cr.Spec.ForProvider.ValueSecretRef, &cr.Spec.ForProvider.CommonVariableParameters); err != nil {
-			return managed.ExternalCreation{}, errors.Wrap(err, errCreateFailed)
-		}
+	params, err := e.parameters(ctx, cr)
+	if err != nil {
+		return managed.ExternalCreation{}, errors.Wrap(err, errCreateFailed)
 	}
 
 	cr.Status.SetConditions(v2.Creating())
-	_, _, err := e.client.CreateVariable(
-		instance.GenerateCreateVariableOptions(&cr.Spec.ForProvider),
+	_, _, err = e.client.CreateVariable(
+		instance.GenerateCreateVariableOptions(params),
 		gitlab.WithContext(ctx))
 	if err != nil {
 		return managed.ExternalCreation{}, errors.Wrap(err, errCreateFailed)
@@ -172,15 +171,14 @@ func (e *external) Update(ctx context.Context, mg resource.Managed) (managed.Ext
 		return managed.ExternalUpdate{}, errors.New(errNotVariable)
 	}
 
-	if cr.Spec.ForProvider.ValueSecretRef != nil {
-		if err := variables.UpdateVariableFromSecret(e.kube, mg, ctx, cr.Spec.ForProvider.ValueSecretRef, &cr.Spec.ForProvider.CommonVariableParameters); err != nil {
-			return managed.ExternalUpdate{}, errors.Wrap(err, errUpdateFailed)
-		}
+	params, err := e.parameters(ctx, cr)
+	if err != nil {
+		return managed.ExternalUpdate{}, errors.Wrap(err, errUpdateFailed)
 	}
 
-	_, _, err := e.client.UpdateVariable(
+	_, _, err = e.client.UpdateVariable(
 		cr.Spec.ForProvider.Key,
-		instance.GenerateUpdateVariableOptions(&cr.Spec.ForProvider),
+		instance.GenerateUpdateVariableOptions(params),
 		gitlab.WithContext(ctx),
 	)
 	return managed.ExternalUpdate{}, errors.Wrap(err, errUpdateFailed)
@@ -205,4 +203,17 @@ func (e *external) Delete(ctx context.Context, mg resource.Managed) (managed.Ext
 func (e *external) Disconnect(ctx context.Context) error {
 	// Disconnect is not implemented as it is a new method required by the SDK
 	return nil
+}
+
+// parameters resolves a Secret value on a copy of the spec. The managed reconciler saves the
+// whole object after Create (critical annotations) and after late initialization, so a value
+// written into the spec itself would be persisted in plain text.
+func (e *external) parameters(ctx context.Context, cr *v1alpha1.Variable) (*v1alpha1.VariableParameters, error) {
+	params := cr.Spec.ForProvider.DeepCopy()
+	if params.ValueSecretRef != nil {
+		if err := variables.UpdateVariableFromSecret(e.kube, cr, ctx, params.ValueSecretRef, &params.CommonVariableParameters); err != nil {
+			return nil, err
+		}
+	}
+	return params, nil
 }
