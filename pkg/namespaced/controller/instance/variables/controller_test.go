@@ -365,7 +365,7 @@ func TestObserve(t *testing.T) {
 			want: want{
 				cr: variable(
 					withConditions(v2.Available()),
-					withSpec(v1alpha1.VariableParameters{CommonVariableParameters: commonv1alpha1.CommonVariableParameters{Key: variableKey, Value: &variableValue, Description: strPtr(""), VariableType: &variableType, Masked: new(true), Raw: new(true), Protected: new(false)}, ValueSecretRef: common.TestCreateLocalSecretKeySelector("", "blah")}),
+					withSpec(v1alpha1.VariableParameters{CommonVariableParameters: commonv1alpha1.CommonVariableParameters{Key: variableKey, Description: strPtr(""), VariableType: &variableType, Masked: new(true), Raw: new(true), Protected: new(false)}, ValueSecretRef: common.TestCreateLocalSecretKeySelector("", "blah")}),
 					withObservation(v1alpha1.VariableObservation{
 						CommonVariableObservation: commonv1alpha1.CommonVariableObservation{
 							Key:          variableKey,
@@ -446,14 +446,15 @@ func TestCreate(t *testing.T) {
 				}},
 				client: &MockClient{MockCreateVariable: func(opt *gitlab.CreateInstanceVariableOptions, options ...gitlab.RequestOptionFunc) (*gitlab.InstanceVariable, *gitlab.Response, error) {
 					// Ensure the value is resolved from secret before creating.
-					if opt.Value == nil || *opt.Value != variableValue {
+					// The Secret's value and the defaults go to GitLab, not into the spec.
+					if opt.Value == nil || *opt.Value != variableValue || opt.Masked == nil || !*opt.Masked || opt.Raw == nil || !*opt.Raw {
 						return nil, nil, errors.New("value not set from secret")
 					}
 					return &gitlab.InstanceVariable{}, &gitlab.Response{}, nil
 				}},
 				cr: variable(withSpec(v1alpha1.VariableParameters{CommonVariableParameters: commonv1alpha1.CommonVariableParameters{Key: variableKey, VariableType: &variableType}, ValueSecretRef: common.TestCreateLocalSecretKeySelector("", "blah")})),
 			},
-			want: want{cr: variable(withConditions(v2.Creating()), withSpec(v1alpha1.VariableParameters{CommonVariableParameters: commonv1alpha1.CommonVariableParameters{Key: variableKey, Value: &variableValue, VariableType: &variableType, Masked: new(true), Raw: new(true)}, ValueSecretRef: common.TestCreateLocalSecretKeySelector("", "blah")}))},
+			want: want{cr: variable(withConditions(v2.Creating()), withSpec(v1alpha1.VariableParameters{CommonVariableParameters: commonv1alpha1.CommonVariableParameters{Key: variableKey, VariableType: &variableType}, ValueSecretRef: common.TestCreateLocalSecretKeySelector("", "blah")}))},
 		},
 	}
 
@@ -510,14 +511,15 @@ func TestUpdate(t *testing.T) {
 					return nil
 				}},
 				client: &MockClient{MockUpdateVariable: func(key string, opt *gitlab.UpdateInstanceVariableOptions, options ...gitlab.RequestOptionFunc) (*gitlab.InstanceVariable, *gitlab.Response, error) {
-					if opt.Value == nil || *opt.Value != variableValue {
+					// The Secret's value and the defaults go to GitLab, not into the spec.
+					if opt.Value == nil || *opt.Value != variableValue || opt.Masked == nil || !*opt.Masked || opt.Raw == nil || !*opt.Raw {
 						return nil, nil, errors.New("value not set from secret")
 					}
 					return &gitlab.InstanceVariable{}, &gitlab.Response{}, nil
 				}},
 				cr: variable(withSpec(v1alpha1.VariableParameters{CommonVariableParameters: commonv1alpha1.CommonVariableParameters{Key: variableKey, VariableType: &variableType}, ValueSecretRef: common.TestCreateLocalSecretKeySelector("", "blah")})),
 			},
-			want: want{cr: variable(withSpec(v1alpha1.VariableParameters{CommonVariableParameters: commonv1alpha1.CommonVariableParameters{Key: variableKey, Value: &variableValue, VariableType: &variableType, Masked: new(true), Raw: new(true)}, ValueSecretRef: common.TestCreateLocalSecretKeySelector("", "blah")}))},
+			want: want{cr: variable(withSpec(v1alpha1.VariableParameters{CommonVariableParameters: commonv1alpha1.CommonVariableParameters{Key: variableKey, VariableType: &variableType}, ValueSecretRef: common.TestCreateLocalSecretKeySelector("", "blah")}))},
 		},
 	}
 

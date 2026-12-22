@@ -375,6 +375,8 @@ func TestObserve(t *testing.T) {
 			want: want{
 				cr: variable(
 					withDefaultValues(),
+					// The Secret's value is sent to GitLab, never kept in the spec.
+					func(v *v1alpha1.Variable) { v.Spec.ForProvider.Value = nil },
 					withValueSecretRef(common.TestCreateLocalSecretKeySelector("something", "blah")),
 					withMasked(true),
 					withRaw(true),
@@ -551,6 +553,10 @@ func TestCreate(t *testing.T) {
 				},
 				variable: &fake.MockClient{
 					MockCreateGroupVariable: func(gid interface{}, opt *gitlab.CreateGroupVariableOptions, options ...gitlab.RequestOptionFunc) (*gitlab.GroupVariable, *gitlab.Response, error) {
+						// The Secret's value and the defaults go to GitLab, not into the spec.
+						if opt.Value == nil || *opt.Value != variableValue || opt.Masked == nil || !*opt.Masked || opt.Raw == nil || !*opt.Raw {
+							return nil, nil, errors.New("value not set from secret")
+						}
 						return &gitlab.GroupVariable{}, &gitlab.Response{}, nil
 					},
 				},
@@ -566,9 +572,6 @@ func TestCreate(t *testing.T) {
 					withKey(variableKey),
 					withConditions(v2.Creating()),
 					withValueSecretRef(common.TestCreateLocalSecretKeySelector("something", "blah")),
-					withValue(variableValue),
-					withMasked(true),
-					withRaw(true),
 				),
 			},
 		},
@@ -691,6 +694,10 @@ func TestUpdate(t *testing.T) {
 				},
 				variable: &fake.MockClient{
 					MockUpdateGroupVariable: func(gid interface{}, key string, opt *gitlab.UpdateGroupVariableOptions, options ...gitlab.RequestOptionFunc) (*gitlab.GroupVariable, *gitlab.Response, error) {
+						// The Secret's value and the defaults go to GitLab, not into the spec.
+						if opt.Value == nil || *opt.Value != variableValue || opt.Masked == nil || !*opt.Masked || opt.Raw == nil || !*opt.Raw {
+							return nil, nil, errors.New("value not set from secret")
+						}
 						return &gitlab.GroupVariable{}, &gitlab.Response{}, nil
 					},
 				},
@@ -705,9 +712,6 @@ func TestUpdate(t *testing.T) {
 					withGroupID(groupID),
 					withKey(variableKey),
 					withValueSecretRef(common.TestCreateLocalSecretKeySelector("something", "blah")),
-					withValue(variableValue),
-					withMasked(true),
-					withRaw(true),
 				),
 			},
 		},
